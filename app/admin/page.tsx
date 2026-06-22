@@ -39,7 +39,7 @@ function AdminContent() {
                 <div className="flex-1">
                   <span className="text-xs">{cat.icon} {cat.label}{expired && ' · 已结束'}</span>
                   <h3 className="text-sm font-medium mt-1">{a.title}</h3>
-                  <p className="text-xs text-gray-500 mt-1">{a.date} {a.location && `| ${a.location}`}</p>
+                  <p className="text-xs text-gray-500 mt-1">{a.startDate}{a.endDate ? ` ~ ${a.endDate}` : ''} {a.location && `| ${a.location}`}</p>
                 </div>
                 <div className="flex gap-2 ml-3">
                   <Link href={`/admin/edit/${a.id}`} className="text-blue-500 text-sm">✏️</Link>

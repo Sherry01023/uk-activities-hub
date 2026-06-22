@@ -20,7 +20,8 @@ export default function ActivityForm({ mode, initial }: Props) {
     description: initial?.description || '',
     link: initial?.link || '',
     image: initial?.image || '',
-    date: initial?.date || '',
+    startDate: initial?.startDate || '',
+    endDate: initial?.endDate || '',
     location: initial?.location || '',
     featured: initial?.featured || false,
   });
@@ -121,9 +122,17 @@ export default function ActivityForm({ mode, initial }: Props) {
       </div>
       <div>
         <label className="text-sm text-gray-600 mb-1 block">📅 活动时间 *</label>
-        <input type="date" required value={form.date}
-          onChange={(e) => setForm({ ...form, date: e.target.value })}
-          className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm" />
+        <div className="flex gap-2 items-center">
+          <input type="date" required value={form.startDate}
+            onChange={(e) => setForm({ ...form, startDate: e.target.value })}
+            className="flex-1 px-4 py-3 border border-gray-200 rounded-xl text-sm" />
+          <span className="text-gray-400">~</span>
+          <input type="date" value={form.endDate}
+            onChange={(e) => setForm({ ...form, endDate: e.target.value })}
+            placeholder="选填，不填则为单日活动"
+            className="flex-1 px-4 py-3 border border-gray-200 rounded-xl text-sm" />
+        </div>
+        <p className="text-xs text-gray-400 mt-1">结束时间选填，不填则为单日活动</p>
       </div>
       <div>
         <label className="text-sm text-gray-600 mb-1 block">📍 地点</label>

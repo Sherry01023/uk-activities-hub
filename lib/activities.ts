@@ -48,5 +48,6 @@ export function generateId(): string {
 }
 
 export function isExpired(activity: Activity): boolean {
-  return new Date(activity.date) < new Date(new Date().toDateString());
+  const end = activity.endDate || activity.startDate;
+  return new Date(end) < new Date(new Date().toDateString());
 }

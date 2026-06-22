@@ -23,7 +23,7 @@ export default function ActivityGrid({ activities }: Props) {
       const bExpired = isExpired(b);
       if (aExpired !== bExpired) return aExpired ? 1 : -1;
       if (a.featured !== b.featured) return a.featured ? -1 : 1;
-      return new Date(b.date).getTime() - new Date(a.date).getTime();
+      return new Date(b.startDate).getTime() - new Date(a.startDate).getTime();
     });
   }, [activities, category]);
 

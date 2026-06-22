@@ -36,7 +36,7 @@ export default function ActivityCard({ activity }: Props) {
           </h3>
           <div className="flex items-center gap-2 mt-1.5 text-xs text-gray-500">
             {activity.location && <span className="flex items-center gap-0.5">📍 {activity.location}</span>}
-            <span>⏰ {activity.date.slice(5)}</span>
+            <span>⏰ {activity.startDate.slice(5)}{activity.endDate ? ` ~ ${activity.endDate.slice(5)}` : ''}</span>
           </div>
         </div>
       </div>

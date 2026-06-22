@@ -55,7 +55,7 @@ export default async function ActivityDetailPage({ params }: Props) {
         <h1 className="text-lg font-bold mt-2">{activity.title}</h1>
         <div className="flex flex-wrap gap-3 mt-2 text-sm text-gray-500">
           {activity.location && <span>📍 {activity.location}</span>}
-          <span>📅 {activity.date}</span>
+          <span>📅 {activity.startDate}{activity.endDate ? ` ~ ${activity.endDate}` : ''}</span>
         </div>
         <p className="text-sm text-gray-700 mt-3 leading-relaxed whitespace-pre-line">{activity.description}</p>
       </div>

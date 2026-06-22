@@ -23,13 +23,14 @@ export async function POST(request: NextRequest) {
     description: body.description,
     link: body.link,
     image: body.image,
-    date: body.date,
+    startDate: body.startDate,
+    endDate: body.endDate || undefined,
     location: body.location || '',
     featured: body.featured || false,
     createdAt: new Date().toISOString(),
   };
 
-  if (!activity.title || !activity.category || !activity.link || !activity.date || !activity.image) {
+  if (!activity.title || !activity.category || !activity.link || !activity.startDate || !activity.image) {
     return NextResponse.json({ error: '缺少必填字段' }, { status: 400 });
   }
 

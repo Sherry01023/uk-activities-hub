@@ -7,7 +7,8 @@ export interface Activity {
   description: string;
   link: string;
   image: string;
-  date: string;
+  startDate: string;
+  endDate?: string;
   location?: string;
   featured: boolean;
   createdAt: string;
