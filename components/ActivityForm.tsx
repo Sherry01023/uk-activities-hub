@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { Activity, Category, CATEGORIES } from '@/types';
 
@@ -11,7 +11,9 @@ interface Props {
 
 export default function ActivityForm({ mode, initial }: Props) {
   const router = useRouter();
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [loading, setLoading] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [form, setForm] = useState({
     title: initial?.title || '',
     category: (initial?.category || 'free') as Category,
@@ -23,8 +25,41 @@ export default function ActivityForm({ mode, initial }: Props) {
     featured: initial?.featured || false,
   });
 
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // Preview immediately
+    const previewUrl = URL.createObjectURL(file);
+    setForm({ ...form, image: previewUrl });
+
+    // Upload to server
+    setUploading(true);
+    const formData = new FormData();
+    formData.append('file', file);
+
+    try {
+      const res = await fetch('/api/upload', { method: 'POST', body: formData });
+      if (res.ok) {
+        const { url } = await res.json();
+        setForm((prev) => ({ ...prev, image: url }));
+      } else {
+        alert('图片上传失败，请重试');
+        setForm({ ...form, image: '' });
+      }
+    } catch {
+      alert('图片上传失败，请检查网络');
+      setForm({ ...form, image: '' });
+    }
+    setUploading(false);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!form.image) {
+      alert('请上传封面图片');
+      return;
+    }
     setLoading(true);
     const url = mode === 'create' ? '/api/activities' : `/api/activities/${initial?.id}`;
     const method = mode === 'create' ? 'POST' : 'PUT';
@@ -36,18 +71,42 @@ export default function ActivityForm({ mode, initial }: Props) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
+      {/* Image Upload */}
       <div>
-        <label className="text-sm text-gray-600 mb-1 block">封面图片链接 *</label>
-        <input type="url" placeholder="https://example.com/image.jpg" required value={form.image}
-          onChange={(e) => setForm({ ...form, image: e.target.value })}
-          className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm" />
-        {form.image && (
-          <div className="mt-2 aspect-[16/10] rounded-xl overflow-hidden bg-gray-100">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={form.image} alt="预览" className="w-full h-full object-cover" />
-          </div>
-        )}
+        <label className="text-sm text-gray-600 mb-1 block">封面图片 *</label>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/jpeg,image/png,image/gif,image/webp"
+          onChange={handleImageUpload}
+          className="hidden"
+        />
+        <button
+          type="button"
+          onClick={() => fileInputRef.current?.click()}
+          disabled={uploading}
+          className="w-full aspect-[16/10] border-2 border-dashed border-gray-300 rounded-xl flex flex-col items-center justify-center gap-2 hover:border-primary transition-colors"
+        >
+          {uploading ? (
+            <span className="text-sm text-gray-500">上传中...</span>
+          ) : form.image ? (
+            <div className="w-full h-full relative">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={form.image} alt="预览" className="w-full h-full object-cover rounded-xl" />
+              <span className="absolute bottom-2 right-2 bg-black/60 text-white text-xs px-2 py-1 rounded-full">
+                点击更换
+              </span>
+            </div>
+          ) : (
+            <>
+              <span className="text-3xl text-gray-400">📷</span>
+              <span className="text-sm text-gray-500">点击上传封面图片</span>
+              <span className="text-xs text-gray-400">支持 JPG、PNG、GIF、WebP，最大 5MB</span>
+            </>
+          )}
+        </button>
       </div>
+
       <input type="text" placeholder="输入活动标题..." required value={form.title}
         onChange={(e) => setForm({ ...form, title: e.target.value })}
         className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm font-medium" />
@@ -90,9 +149,9 @@ export default function ActivityForm({ mode, initial }: Props) {
           <div className={`w-5 h-5 bg-white rounded-full shadow transition-transform ${form.featured ? 'translate-x-6' : 'translate-x-0.5'}`} />
         </button>
       </div>
-      <button type="submit" disabled={loading}
-        className="w-full py-3 bg-primary text-white rounded-xl text-sm font-bold">
-        {loading ? '保存中...' : mode === 'create' ? '发布活动' : '保存修改'}
+      <button type="submit" disabled={loading || uploading}
+        className="w-full py-3 bg-primary text-white rounded-xl text-sm font-bold disabled:opacity-50">
+        {loading ? '保存中...' : uploading ? '图片上传中...' : mode === 'create' ? '发布活动' : '保存修改'}
       </button>
     </form>
   );
